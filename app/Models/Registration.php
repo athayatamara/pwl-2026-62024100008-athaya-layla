@@ -9,13 +9,13 @@ class Registration extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'patient_id',
-        'doctor_id',
-        'registration_date',
-        'status',
-    ];
-
+   protected $fillable = [
+    'patient_id',
+    'doctor_id',
+    'registration_date',
+    'complaint',
+    'status',
+];
     public function patient()
     {
         return $this->belongsTo(Patient::class);
@@ -24,5 +24,10 @@ class Registration extends Model
     public function doctor()
     {
         return $this->belongsTo(Doctor::class);
+    }
+
+    public function queue()
+    {
+        return $this->hasOne(Queue::class);
     }
 }
