@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Data Pasien')
@@ -85,57 +84,84 @@
 </form>
 
 {{-- Tabel data pasien --}}
-<table class="table table-bordered" cellpadding="8">
-    <thead>
-        <tr>
-            <th>No.</th>
-            <th>No. Rekam Medis</th>
-            <th>Nama</th>
-            <th>Jenis Kelamin</th>
-            <th>Alamat</th>
-            <th>Aksi</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        @forelse ($patients as $patient)
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
             <tr>
-               <td>{{ $patients->firstItem() + $loop->index }}</td>
-                <td>{{ $patient->medical_record_number }}</td>
-                <td>{{ $patient->name }}</td>
-                <td>
-                    {{ $patient->gender == 'L' ? 'Laki-laki' : 'Perempuan' }}
-                </td>
-                <td>{{ $patient->address }}</td>
-                <td>
-                    <a href="{{ route('pasien.edit', $patient->id) }}"
-                       class="btn btn-warning btn-sm">
-                        Edit
-                    </a>
-
-                    <form action="{{ route('pasien.destroy', $patient->id) }}"
-                          method="POST"
-                          class="d-inline"
-                          onsubmit="return confirm('Yakin ingin menghapus data pasien ini?')">
-                        @csrf
-                        @method('DELETE')
-
-                        <button type="submit" class="btn btn-danger btn-sm">
-                            Hapus
-                        </button>
-                    </form>
-                </td>
+                <th>No.</th>
+                <th>Foto</th>
+                <th>No. Rekam Medis</th>
+                <th>Nama</th>
+                <th>Jenis Kelamin</th>
+                <th>Alamat</th>
+                <th>Aksi</th>
             </tr>
-        @empty
-            <tr>
-                <td colspan="6" class="text-center">
-                    Data pasien tidak ditemukan.
-                </td>
-            </tr>
-        @endforelse
-    </tbody>
-</table>
-    {{-- Navigasi pagination Bootstrap 5 --}}
+        </thead>
+
+        <tbody>
+            @forelse ($patients as $patient)
+                <tr>
+                    <td>{{ $patients->firstItem() + $loop->index }}</td>
+
+                    <td>
+                        @if ($patient->photo)
+                            <img
+                                src="{{ asset('storage/' . $patient->photo) }}"
+                                alt="Foto {{ $patient->name }}"
+                                width="70"
+                                height="70"
+                                style="object-fit: cover; border-radius: 5px;"
+                            >
+                        @else
+                            <span class="text-muted">Belum ada foto</span>
+                        @endif
+                    </td>
+
+                    <td>{{ $patient->medical_record_number }}</td>
+                    <td>{{ $patient->name }}</td>
+
+                    <td>
+                        {{ $patient->gender == 'L' ? 'Laki-laki' : 'Perempuan' }}
+                    </td>
+
+                    <td>{{ $patient->address }}</td>
+
+                    <td>
+                        <a href="{{ route('pasien.show', $patient->id) }}"
+                           class="btn btn-info btn-sm">
+                            Detail
+                        </a>
+
+                        <a href="{{ route('pasien.edit', $patient->id) }}"
+                           class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+
+                        <form action="{{ route('pasien.destroy', $patient->id) }}"
+                              method="POST"
+                              class="d-inline"
+                              onsubmit="return confirm('Yakin ingin menghapus data pasien ini?')">
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                Hapus
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" class="text-center">
+                        Data pasien tidak ditemukan.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
+
+{{-- Navigasi pagination Bootstrap 5 --}}
 <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
 
     <div>
@@ -151,4 +177,5 @@
     </div>
 
 </div>
+
 @endsection

@@ -7,6 +7,7 @@ use App\Http\Controllers\PoliController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\UserController;
 
@@ -40,6 +41,10 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post('/registrasi', [RegistrationController::class, 'store'])
             ->name('registrasi.store');
+
+        // Laporan Pendaftaran
+        Route::get('/laporan/pendaftaran', [LaporanController::class, 'index'])
+            ->name('laporan.pendaftaran');
     });
 
     // Khusus Dokter

@@ -21,7 +21,9 @@
             </div>
         @endif
 
-        <form action="{{ route('pasien.store') }}" method="POST">
+        <form action="{{ route('pasien.store') }}"
+              method="POST"
+              enctype="multipart/form-data">
             @csrf
 
             <div class="mb-3">
@@ -64,6 +66,14 @@
                 <input type="text" name="phone"
                     class="form-control"
                     value="{{ old('phone') }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Foto Pasien</label>
+                <input type="file"
+                    name="photo"
+                    class="form-control"
+                    accept="image/png,image/jpeg">
             </div>
 
             <button type="submit" class="btn btn-primary">Simpan</button>

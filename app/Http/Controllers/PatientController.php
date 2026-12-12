@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Patient;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class PatientController extends Controller
 {
@@ -64,7 +65,14 @@ class PatientController extends Controller
             'birth_date' => 'required|date',
             'address' => 'nullable|string',
             'phone' => 'nullable|max:20',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        // Menyimpan foto ke public storage
+        if ($request->hasFile('photo')) {
+            $validated['photo'] = $request->file('photo')
+                ->store('patients', 'public');
+        }
 
         Patient::create($validated);
 
@@ -99,7 +107,26 @@ class PatientController extends Controller
             'birth_date' => 'required|date',
             'address' => 'nullable|string',
             'phone' => 'nullable|max:20',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        // Mengganti foto jika pengguna mengunggah foto baru
+        if ($request->hasFile('photo')) {
+
+            // Simpan foto baru
+            $newPhoto = $request->file('photo')
+                ->store('patients', 'public');
+
+            // Hapus foto lama jika tersedia
+            if ($pasien->photo) {
+                Storage::disk('public')->delete($pasien->photo);
+            }
+
+            $validated['photo'] = $newPhoto;
+        } else {
+            // Pertahankan foto lama jika tidak ada foto baru
+            unset($validated['photo']);
+        }
 
         $pasien->update($validated);
 
@@ -111,6 +138,11 @@ class PatientController extends Controller
     // Menghapus data pasien
     public function destroy(Patient $pasien)
     {
+        // Hapus foto pasien dari storage
+        if ($pasien->photo) {
+            Storage::disk('public')->delete($pasien->photo);
+        }
+
         $pasien->delete();
 
         return redirect()
